@@ -1,0 +1,1 @@
+import{d as o,c as r,y as t,o as a}from"./index-DHHxrz6b.js";import{S as n}from"./useCollections-DKsyb4Bp.js";const i=o({__name:"index",setup(s){const e=t();return window.location.replace(e.resolve({path:n}).href),(c,p)=>(a(),r("span"))}});export{i as default};
