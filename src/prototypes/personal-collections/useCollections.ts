@@ -71,7 +71,7 @@ interface State {
   onboarding?: 'waiting' | 'armed' | 'showing' | 'done'
 }
 
-const STORAGE_KEY = 'protowiki:personal-collections:v23'
+const STORAGE_KEY = 'protowiki:personal-collections:v25'
 const PIN_KEY = 'protowiki:personal-collections:pinned:v1'
 const COLLECTIONS_VIEW_KEY = 'protowiki:personal-collections:collections-view:v3'
 const CONTENT_MIX_KEY = 'protowiki:personal-collections:content-mix:v1'
@@ -198,7 +198,7 @@ export function scopeOf(item: { wiki?: string }, home: string = ui.homeWiki): Wi
 }
 
 /**
- * How to label an item's wiki on its card ("German Wikipedia", "Wikiquote"),
+ * How to label an item's wiki on its card ("Japanese Wikipedia", "English Wikiquote"),
  * or `null` for the wiki the reader is on. `lang` is the content language,
  * for the `lang` attribute on its title.
  */
@@ -206,12 +206,9 @@ export function sourceOf(item: { wiki?: string }): { label: string; lang?: strin
   const scope = scopeOf(item)
   if (scope === 'local') return null
   const { projectName, lang } = parseWiki(wikiOf(item))
-  // Name the language too when it isn't the reader's ("German Wikiquote" on English Wikipedia).
-  const homeLang = langOf(ui.homeWiki) ?? 'en'
-  const label =
-    lang && (scope === 'language' || lang !== homeLang)
-      ? `${LANGUAGE_NAMES[lang] ?? lang} ${projectName}`
-      : projectName
+  // Always name the edition's language ("English Wikiquote", "Japanese Wikipedia").
+  // Commons, Wikispecies and Wikidata have no language edition, so just the project.
+  const label = lang ? `${LANGUAGE_NAMES[lang] ?? lang} ${projectName}` : projectName
   return { label, lang }
 }
 
@@ -308,7 +305,6 @@ const FROM_OTHER_WIKIS = {
   hokutoShichisei: { kind: 'article', wiki: 'ja.wikipedia.org', title: '北斗七星' },
   speciesAmanita: { kind: 'article', wiki: 'species.wikimedia.org', title: 'Amanita muscaria' },
   speciesToucan: { kind: 'article', wiki: 'species.wikimedia.org', title: 'Ramphastos sulfuratus' },
-  voyageCostaRica: { kind: 'article', wiki: 'en.wikivoyage.org', title: 'Costa Rica' },
   quoteSagan: { kind: 'article', wiki: 'en.wikiquote.org', title: 'Carl Sagan' },
   commonsCrux: {
     kind: 'article',
@@ -321,8 +317,6 @@ const FROM_OTHER_WIKIS = {
     title: 'On the Origin of Species (1859)',
   },
   quoteTrees: { kind: 'article', wiki: 'en.wikiquote.org', title: 'Trees' },
-  quoteForests: { kind: 'article', wiki: 'en.wikiquote.org', title: 'Forests' },
-  quoteStars: { kind: 'article', wiki: 'en.wikiquote.org', title: 'Stars' },
   quoteBirds: { kind: 'article', wiki: 'en.wikiquote.org', title: 'Birds' },
   quoteDarwin: { kind: 'article', wiki: 'en.wikiquote.org', title: 'Charles Darwin' },
   speciesMacaw: { kind: 'article', wiki: 'species.wikimedia.org', title: 'Ara macao' },
@@ -375,9 +369,14 @@ const FROM_OTHER_WIKIS = {
   chikyuNoDe: { kind: 'article', wiki: 'ja.wikipedia.org', title: '地球の出' },
   yamabushitake: { kind: 'article', wiki: 'ja.wikipedia.org', title: 'ヤマブシタケ' },
   kinokoPage: { kind: 'article', wiki: 'ja.wikipedia.org', title: 'キノコ' },
-  quoteDogs: { kind: 'article', wiki: 'en.wikiquote.org', title: 'Dogs' },
+  // Japanese editions of other projects.
+  jaQuoteBirds: { kind: 'article', wiki: 'ja.wikiquote.org', title: '鳥' },
+  jaQuoteForest: { kind: 'article', wiki: 'ja.wikiquote.org', title: '森' },
+  jaVoyageCostaRica: { kind: 'article', wiki: 'ja.wikivoyage.org', title: 'コスタリカ' },
+  jaQuoteDogs: { kind: 'article', wiki: 'ja.wikiquote.org', title: '犬' },
+  jaQuoteStars: { kind: 'article', wiki: 'ja.wikiquote.org', title: '星' },
+  jaQuoteSpace: { kind: 'article', wiki: 'ja.wikiquote.org', title: '宇宙' },
   quoteMushroom: { kind: 'article', wiki: 'en.wikiquote.org', title: 'Mushroom' },
-  quoteSpace: { kind: 'article', wiki: 'en.wikiquote.org', title: 'Space exploration' },
   shiitake: { kind: 'article', wiki: 'ja.wikipedia.org', title: 'シイタケ' },
   matsutake: { kind: 'article', wiki: 'ja.wikipedia.org', title: 'マツタケ' },
   enokitake: { kind: 'article', wiki: 'ja.wikipedia.org', title: 'エノキタケ' },
@@ -433,17 +432,13 @@ const SEED_TARGETS: SeedTarget[] = [
   { kind: 'article', title: 'Canada goose' },
   OTHER.commonsGoose,
   OTHER.kanadagan,
-  OTHER.voyageCostaRica,
   { kind: 'article', title: 'Trans-Neptunian object' },
   { kind: 'article', title: 'Mycorrhizal network' },
-  OTHER.quoteForests,
   { kind: 'article', title: 'Hachikō' },
   OTHER.chukenHachiko,
-  OTHER.quoteDogs,
   { kind: 'article', title: 'Keel-billed toucan' },
   OTHER.speciesToucan,
   { kind: 'article', title: 'World Turtle' },
-  OTHER.quoteStars,
   OTHER.speciesChanterelle,
   { kind: 'article', title: 'Fennec fox' },
   { kind: 'article', title: 'Voynich manuscript' },
@@ -475,6 +470,12 @@ const SEED_TARGETS: SeedTarget[] = [
   { kind: 'article', title: 'Mpemba effect' },
   OTHER.yamabushitake,
   OTHER.kinokoPage,
+  OTHER.jaQuoteBirds,
+  OTHER.jaQuoteForest,
+  OTHER.jaVoyageCostaRica,
+  OTHER.jaQuoteDogs,
+  OTHER.jaQuoteStars,
+  OTHER.jaQuoteSpace,
   OTHER.quoteMushroom,
   OTHER.shiitake,
   OTHER.matsutake,
@@ -482,7 +483,6 @@ const SEED_TARGETS: SeedTarget[] = [
   OTHER.sumireKongouInko,
   { kind: 'article', title: 'Temperate rainforest' },
   { kind: 'article', title: 'Interstellar communication' },
-  OTHER.quoteSpace,
   { kind: 'article', title: 'Pygmy marmoset' },
   OTHER.segurokamome,
   { kind: 'article', title: 'Koko (gorilla)' },
@@ -534,9 +534,9 @@ const SEED_COLLECTIONS: (Omit<Collection, 'updatedAt'> & { keys: string[] })[] =
       'Common myna',
       k(OTHER.matsunokihiwa),
       'Life list',
-      k(OTHER.quoteBirds),
       k(OTHER.commonsGoose),
       k(OTHER.kanadagan),
+      k(OTHER.jaQuoteBirds),
     ],
   },
   {
@@ -550,11 +550,11 @@ const SEED_COLLECTIONS: (Omit<Collection, 'updatedAt'> & { keys: string[] })[] =
       'Temperate rainforest',
       'Mycelium',
       k(OTHER.quoteTrees),
-      k(OTHER.quoteForests),
       k(OTHER.commonsForests),
       k(OTHER.commonsMycorrhiza),
       k(OTHER.kinkon),
       k(OTHER.genseirin),
+      k(OTHER.jaQuoteForest),
     ],
   },
   {
@@ -572,11 +572,11 @@ const SEED_COLLECTIONS: (Omit<Collection, 'updatedAt'> & { keys: string[] })[] =
       'Toco toucan',
       k(OTHER.sumireKongouInko),
       k(OTHER.speciesToucan),
-      k(OTHER.voyageCostaRica),
       k(OTHER.speciesMacaw),
       k(OTHER.speciesQuetzal),
       k(OTHER.quoteBirds),
       k(OTHER.kongouInko),
+      k(OTHER.jaVoyageCostaRica),
     ],
   },
   {
@@ -589,7 +589,7 @@ const SEED_COLLECTIONS: (Omit<Collection, 'updatedAt'> & { keys: string[] })[] =
       'Koko (gorilla)',
       'Paul the Octopus',
       k(OTHER.chukenHachiko),
-      k(OTHER.quoteDogs),
+      k(OTHER.jaQuoteDogs),
     ],
   },
   {
@@ -603,7 +603,7 @@ const SEED_COLLECTIONS: (Omit<Collection, 'updatedAt'> & { keys: string[] })[] =
       'Star hopping',
       k(OTHER.hokutoShichisei),
       k(OTHER.commonsCrux),
-      k(OTHER.quoteStars),
+      k(OTHER.jaQuoteStars),
     ],
   },
   {
@@ -619,7 +619,7 @@ const SEED_COLLECTIONS: (Omit<Collection, 'updatedAt'> & { keys: string[] })[] =
       k(OTHER.voyagerKeikaku),
       k(OTHER.quoteSagan),
       k(OTHER.commonsGoldenRecord),
-      k(OTHER.quoteSpace),
+      k(OTHER.jaQuoteSpace),
     ],
   },
   {
